@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Векторлық рефлексия</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;800&family=Unbounded:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1b4b;--paper:#fff;--bg:#eef0ff;--violet:#6c4cf1;--pink:#ff5c9d;--yellow:#ffc93c;--teal:#12c2a9;--blue:#2e9bff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background-color:var(--bg);
+ background-image:linear-gradient(#d9dcff 1px,transparent 1px),linear-gradient(90deg,#d9dcff 1px,transparent 1px);background-size:28px 28px;min-height:100vh}
+main{max-width:620px;margin:0 auto;padding:16px 16px 48px}
+h1,h2{font-family:Unbounded,Nunito,sans-serif;line-height:1.25;margin:0 0 8px}
+h1{font-size:25px}h2{font-size:18px}
+p{margin:0 0 12px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);padding:18px;margin-bottom:18px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:2.5px solid var(--ink);background:#fff;border-radius:14px;padding:10px 12px;font-weight:800}
+button:active{transform:translate(2px,2px)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.big{width:100%;background:var(--violet);color:#fff;font-size:18px;padding:14px;box-shadow:4px 4px 0 var(--ink)}
+.big[disabled]{opacity:.5}
+input,textarea{width:100%;border:2.5px solid var(--ink);border-radius:14px;padding:11px 12px;margin:4px 0 12px;background:#fbfbff}
+label{font-weight:800}
+.row{display:flex;gap:10px}
+.msg{color:#c4135b;font-weight:800;min-height:1.3em;margin:8px 0 0;text-align:center}
+[hidden]{display:none!important}
+#list{display:grid;gap:18px;margin-bottom:14px}
+#list svg{width:100%;border:2px solid var(--ink);border-radius:12px}
+#list .card{margin:0;overflow-wrap:anywhere}
+.bar{height:12px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;margin:4px 0 8px}
+.bar i{display:block;height:100%;background:var(--teal)}
+</style>
+<style>
+.dots{display:flex;gap:0;align-items:center;margin:4px 12px 20px}
+.dots i{width:18px;height:18px;border:3px solid var(--ink);background:#fff;flex:none}
+.dots i.on{background:var(--pink)}
+.dots b{height:3px;background:var(--ink);flex:1}
+.hero{width:100%;display:block;margin-bottom:8px}
+.hero .dash{stroke-dasharray:7 7;animation:march 1.2s linear infinite}
+@keyframes march{to{stroke-dashoffset:-14}}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tools button{padding:6px 2px;font-size:12px}
+.tools svg{display:block;width:34px;height:34px;margin:0 auto}
+#stage{width:100%;display:block;border:3px solid var(--ink);border-radius:16px;margin:12px 0;touch-action:none;background:#fff radial-gradient(#c9ccf5 1.3px,transparent 1.4px) 0 0/18px 18px}
+#stage path[data-i]{cursor:move}
+.colors{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
+.colors button{width:36px;height:36px;border-radius:50%;padding:0}
+.colors button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+.edit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.edit button{font-size:13px;padding:9px 2px}
+#curve{width:100%;display:block;touch-action:none}
+#level{width:100%;accent-color:var(--violet);height:32px}
+.verdict{text-align:center;font-weight:800;font-size:18px}
+.skill{margin-bottom:14px}.skill p{margin-bottom:6px;font-weight:800}
+.skill div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.skill button{font-size:13px;padding:8px 2px}
+.skill svg{display:block;margin:0 auto 2px;width:26px;height:26px}
+.skill button[aria-pressed=true]{background:var(--yellow);box-shadow:3px 3px 0 var(--ink)}
+.step{animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.fall{position:fixed;top:-60px;width:34px;height:34px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.fall{display:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="dots" aria-hidden="true"><i></i><b></b><i></i><b></b><i></i><b></b><i></i></div>
+
+<section class="card step">
+  <svg class="hero" viewBox="0 0 360 150" aria-hidden="true">
+    <path d="M20 110C80-20 170 170 230 70S320 40 340 60" fill="none" stroke="#6c4cf1" stroke-width="7" stroke-linecap="round"/>
+    <path class="dash" d="M20 110L80 20M170 138L230 70L290 8" fill="none" stroke="#1d1b4b" stroke-width="2"/>
+    <g fill="#fff" stroke="#1d1b4b" stroke-width="3"><rect x="13" y="103" width="14" height="14"/><rect x="223" y="63" width="14" height="14"/><rect x="333" y="53" width="14" height="14"/><circle cx="80" cy="20" r="7"/><circle cx="290" cy="9" r="7"/><circle cx="170" cy="138" r="7"/></g>
+    <circle cx="150" cy="40" r="22" fill="#ffc93c" stroke="#1d1b4b" stroke-width="3"/>
+    <path d="M290 95l22 42h-44z" fill="#ff5c9d" stroke="#1d1b4b" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="60" y="105" width="32" height="32" fill="#12c2a9" stroke="#1d1b4b" stroke-width="3" transform="rotate(14 76 121)"/>
+  </svg>
+  <h1>Векторлық рефлексия</h1>
+  <p>Тақырып: <b>векторлық кескіндерді құру</b>. Бүгінгі сабақты суретпен, қисықпен және түйіндермен бағала!</p>
+  <label for="name">Аты-жөнің</label>
+  <input id="name" maxlength="40" autocomplete="name">
+  <label for="klass">Сыныбың</label>
+  <input id="klass" maxlength="10" placeholder="6 А">
+  <button class="big next">Бастау →</button>
+  <p class="msg"></p>
+</section>
+
+<section class="card step" hidden>
+  <h2>1. Көңіл-күйіңді құрастыр</h2>
+  <p>Фигураны бас, сосын саусақпен жылжыт. Бүгінгі сабақтағы көңіл-күйіңді бейнеле.</p>
+  <div class="tools" id="tools"></div>
+  <svg id="stage" viewBox="0 0 400 300" aria-label="Сурет салу алаңы"></svg>
+  <div class="colors" id="colors"></div>
+  <div class="edit">
+    <button data-a="bigger">➕ Үлкейту</button><button data-a="smaller">➖ Кішірейту</button><button data-a="rotate">↻ Бұру</button>
+    <button data-a="copy">⧉ Көшіру</button><button data-a="front">⬆ Алға</button><button data-a="del">✕ Өшіру</button>
+  </div>
+  <div class="row"><button class="back">←</button><button class="big next">Дайын →</button></div>
+  <p class="msg"></p>
+</section>
+
+<section class="card step" hidden>
+  <h2>2. Түсіну қисығы</h2>
+  <p>Дөңгелек түйінді жоғары-төмен тарт: тақырыпты қаншалықты түсіндің?</p>
+  <svg id="curve" viewBox="0 0 360 220"></svg>
+  <input id="level" type="range" min="0" max="100" value="50" aria-label="Түсіну деңгейі, пайыз">
+  <p class="verdict" id="verdict"></p>
+  <div class="row"><button class="back">←</button><button class="big next">Келесі →</button></div>
+  <p class="msg"></p>
+</section>
+
+<section class="card step" hidden>
+  <h2>3. Дағдыларым</h2>
+  <div id="skills"></div>
+  <label for="liked">Маған ең қызық болғаны…</label>
+  <textarea id="liked" rows="2" maxlength="300"></textarea>
+  <label for="hard">Маған қиын болғаны немесе сұрағым…</label>
+  <textarea id="hard" rows="2" maxlength="300"></textarea>
+  <div class="row"><button class="back">←</button><button class="big" id="send">Жіберу ✓</button></div>
+  <p class="msg"></p>
+</section>
+
+<section class="card step" hidden>
+  <h1 id="thanks">Рақмет!</h1>
+  <p id="status"></p>
+  <div id="result"></div>
+  <button class="big" id="save">Суретімді сақтау (SVG)</button>
+  <p><button class="big" id="again" style="margin-top:12px" hidden>Келесі оқушы →</button></p>
+</section>
+<section class="card" id="teacher" hidden>
+  <h2>Нәтижелер</h2>
+  <div id="login"><label for="key">Мұғалім құпиясөзі</label><input id="key" type="password"></div>
+  <button class="big" id="load">Көрсету / жаңарту</button>
+  <p class="msg" id="msg"></p>
+  <p id="summary"></p>
+  <div id="list"></div>
+  <button id="close">← Артқа</button>
+</section>
+<p style="text-align:center"><button id="open">Мұғалімге</button></p>
+</main>
+<script>
+// Нәтижені әр телефоннан жинау үшін Apps Script сілтемесін қойыңыз. Бос болса, жауаптар осы құрылғыда сақталады.
+const SCRIPT_URL = "";
+const STORE = 'vector-reflection';
+const stored = () => { try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch (e) { return []; } };
+// Фигуралар: оқушы беті мен мұғалім беті бірге қолданады
+const COLORS = ['#6c4cf1','#ff5c9d','#ffc93c','#12c2a9','#2e9bff','#ff7a3d','#1d1b4b','#ffffff'];
+const SHAPES = {
+  circle:   {name:'Шеңбер',  d:'M0-40C22-40 40-22 40 0S22 40 0 40-40 22-40 0-22-40 0-40Z'},
+  square:   {name:'Шаршы',   d:'M-36-36H36V36H-36Z'},
+  triangle: {name:'Үшбұрыш', d:'M0-42L40 32H-40Z'},
+  star:     {name:'Жұлдыз',  d:'M0-44L11-15 42-14 18 6 26 36 0 19-26 36-18 6-42-14-11-15Z'},
+  heart:    {name:'Жүрек',   d:'M0 36C-60-4-30-52 0-20 30-52 60-4 0 36Z'},
+  cloud:    {name:'Бұлт',    d:'M-28 24C-52 24-50-8-28-8-30-38 14-42 20-16 48-24 56 24 26 24Z'},
+  eye:      {name:'Көз',     d:'M-24 0a24 24 0 1 0 48 0 24 24 0 1 0-48 0Z'},
+  smile:    {name:'Күлкі',   d:'M-32-6C-16 28 16 28 32-6 14 8-14 8-32-6Z'}
+};
+const num = (v, min, max, def) => Number.isFinite(+v) ? Math.min(max, Math.max(min, +v)) : def;
+// Тек белгілі фигуралар мен түстерді салады
+function clean(list){
+  return (Array.isArray(list) ? list : []).slice(0, 40)
+    .filter(s => s && Object.prototype.hasOwnProperty.call(SHAPES, s.t))
+    .map(s => ({t:s.t, x:num(s.x,0,400,200), y:num(s.y,0,300,150), s:num(s.s,.3,4,1), r:num(s.r,-360,360,0), c:COLORS.includes(s.c)?s.c:COLORS[0]}));
+}
+function shapeMarkup(s, i){
+  const eye = s.t === 'eye';
+  const pupil = eye ? `<g transform="translate(${s.x} ${s.y}) rotate(${s.r}) scale(${s.s})" pointer-events="none"><circle cx="3" cy="2" r="13" fill="${s.c === '#ffffff' ? '#1d1b4b' : s.c}"/><circle cx="3" cy="2" r="7" fill="#1d1b4b"/><circle cx="6" cy="-2" r="3" fill="#fff"/></g>` : '';
+  return `<path data-i="${i}" d="${SHAPES[s.t].d}" transform="translate(${s.x} ${s.y}) rotate(${s.r}) scale(${s.s})" fill="${eye ? '#ffffff' : s.c}" stroke="#1d1b4b" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` + pupil;
+}
+const picture = list => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">${clean(list).map(shapeMarkup).join('')}</svg>`;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const steps = $$('.step'), dots = $$('.dots i');
+let current = 0, shapes = [], sel = -1, color = COLORS[0], drag = null;
+const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+function go(n){
+  current = n;
+  steps.forEach((s, i) => s.hidden = i !== n);
+  dots.forEach((d, i) => d.classList.toggle('on', i <= Math.min(n, 3)));
+  scrollTo(0, 0);
+}
+function problem(){
+  if (current === 0 && (!$('#name').value.trim() || !$('#klass').value.trim())) return 'Атың мен сыныбыңды жаз.';
+  if (current === 1 && shapes.length < 3) return 'Кемінде 3 фигура қос.';
+  return '';
+}
+$$('.next').forEach(b => b.onclick = () => {
+  const p = problem();
+  steps[current].querySelector('.msg').textContent = p;
+  if (!p) go(current + 1);
+});
+$$('.back').forEach(b => b.onclick = () => go(current - 1));
+go(0);
+
+/* ---- Векторлық редактор ---- */
+const stage = $('#stage');
+for (const [t, v] of Object.entries(SHAPES)){
+  const b = document.createElement('button');
+  b.innerHTML = `<svg viewBox="-48 -48 96 96"><path d="${v.d}" fill="#c9c0ff" fill-rule="evenodd" stroke="#1d1b4b" stroke-width="5"/></svg>${v.name}`;
+  b.onclick = () => {
+    if (shapes.length >= 40) return;
+    const k = shapes.length % 5;
+    shapes.push({t, x:160 + k*20, y:120 + k*15, s:1, r:0, c:color});
+    sel = shapes.length - 1; draw();
+  };
+  $('#tools').append(b);
+}
+const colorNames = ['Күлгін','Қызғылт','Сары','Көгілдір жасыл','Көк','Қызғылт сары','Қара көк','Ақ'];
+COLORS.forEach((c, i) => {
+  const b = document.createElement('button');
+  b.style.background = c; b.setAttribute('aria-label', colorNames[i]); b.setAttribute('aria-pressed', c === color);
+  b.onclick = () => {
+    color = c;
+    $$('#colors button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    if (shapes[sel]) { shapes[sel].c = c; draw(); }
+  };
+  $('#colors').append(b);
+});
+function draw(){
+  let h = shapes.map(shapeMarkup).join('');
+  const s = shapes[sel];
+  if (s){
+    const q = 46 * s.s, pts = [[-q,-q],[q,-q],[q,q],[-q,q]];
+    h += `<g transform="translate(${s.x} ${s.y}) rotate(${s.r})"><rect x="${-q}" y="${-q}" width="${2*q}" height="${2*q}" fill="none" stroke="#2e9bff" stroke-width="2" stroke-dasharray="6 5" pointer-events="none"/>`
+      + pts.map(([x,y]) => `<rect data-h="1" x="${x-8}" y="${y-8}" width="16" height="16" fill="#fff" stroke="#2e9bff" stroke-width="3" style="cursor:nwse-resize"/>`).join('') + '</g>';
+  } else if (!shapes.length) h = '<text x="200" y="155" text-anchor="middle" fill="#8a8dc0" font-weight="800" font-size="19">Жоғарыдан фигура таңда ↑</text>';
+  stage.innerHTML = h;
+}
+function point(e, svg){
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  return {x:p.x, y:p.y};
+}
+stage.onpointerdown = e => {
+  const p = point(e, stage), t = e.target;
+  if (t.dataset.h && shapes[sel]){
+    const s = shapes[sel];
+    drag = {turn:true, d:Math.hypot(p.x-s.x, p.y-s.y), a:Math.atan2(p.y-s.y, p.x-s.x), s:s.s, r:s.r};
+  } else if (t.dataset.i !== undefined){
+    sel = +t.dataset.i;
+    drag = {dx:p.x - shapes[sel].x, dy:p.y - shapes[sel].y};
+  } else sel = -1;
+  if (drag) stage.setPointerCapture(e.pointerId);
+  draw();
+};
+stage.onpointermove = e => {
+  if (!drag || !shapes[sel]) return;
+  const p = point(e, stage), s = shapes[sel];
+  if (drag.turn){
+    s.s = num(drag.s * Math.hypot(p.x-s.x, p.y-s.y) / drag.d, .3, 4, 1);
+    s.r = Math.round(drag.r + (Math.atan2(p.y-s.y, p.x-s.x) - drag.a) * 180 / Math.PI) % 360;
+  } else {
+    s.x = Math.round(num(p.x - drag.dx, 0, 400, 200));
+    s.y = Math.round(num(p.y - drag.dy, 0, 300, 150));
+  }
+  draw();
+};
+stage.onpointerup = stage.onpointercancel = () => drag = null;
+$$('.edit button').forEach(b => b.onclick = () => {
+  const s = shapes[sel], a = b.dataset.a;
+  steps[1].querySelector('.msg').textContent = s ? '' : 'Алдымен фигураны таңда.';
+  if (!s) return;
+  if (a === 'bigger') s.s = Math.min(4, s.s * 1.2);
+  if (a === 'smaller') s.s = Math.max(.3, s.s / 1.2);
+  if (a === 'rotate') s.r = (s.r + 15) % 360;
+  if (a === 'copy' && shapes.length < 40) { shapes.push({...s, x:Math.min(400,s.x+25), y:Math.min(300,s.y+25)}); sel = shapes.length-1; }
+  if (a === 'front') { shapes.push(...shapes.splice(sel,1)); sel = shapes.length-1; }
+  if (a === 'del') { shapes.splice(sel,1); sel = -1; }
+  draw();
+});
+draw();
+
+/* ---- Түсіну қисығы (Безье) ---- */
+const curve = $('#curve'), level = $('#level');
+function drawCurve(){
+  const v = +level.value, y = 190 - v * 1.6, m = (v - 50) * .5;
+  curve.innerHTML = `<path d="M20 190C100 190 100 ${y} 180 ${y}S260 190 340 190Z" fill="#e4deff"/>
+  <path d="M20 190C100 190 100 ${y} 180 ${y}S260 190 340 190" fill="none" stroke="#6c4cf1" stroke-width="6"/>
+  <path d="M100 ${y}H260" stroke="#1d1b4b" stroke-width="2" stroke-dasharray="6 5"/>
+  <g fill="#fff" stroke="#1d1b4b" stroke-width="3"><circle cx="100" cy="${y}" r="6"/><circle cx="260" cy="${y}" r="6"/><rect x="13" y="183" width="14" height="14"/><rect x="333" y="183" width="14" height="14"/></g>
+  <circle cx="180" cy="${y}" r="26" fill="#ffc93c" stroke="#1d1b4b" stroke-width="3" style="cursor:ns-resize"/>
+  <g fill="#1d1b4b"><circle cx="171" cy="${y-7}" r="3.5"/><circle cx="189" cy="${y-7}" r="3.5"/></g>
+  <path d="M168 ${y+9}Q180 ${y+9+m*.7} 192 ${y+9}" fill="none" stroke="#1d1b4b" stroke-width="3.5" stroke-linecap="round"/>`;
+  $('#verdict').textContent = v + '% — ' + (v < 35 ? 'маған көмек керек' : v < 70 ? 'жартылай түсіндім' : v < 90 ? 'жақсы түсіндім' : 'өзгеге үйрете аламын!');
+}
+let pulling = false;
+const pull = e => { level.value = Math.round((190 - point(e, curve).y) / 1.6); drawCurve(); };
+curve.onpointerdown = e => { pulling = true; curve.setPointerCapture(e.pointerId); pull(e); };
+curve.onpointermove = e => pulling && pull(e);
+curve.onpointerup = curve.onpointercancel = () => pulling = false;
+level.oninput = drawCurve;
+drawCurve();
+
+/* ---- Дағдылар ---- */
+const SKILLS = ['Дайын фигураларды салу','Түс пен контур беру','Түйіндер мен қисықтарды өзгерту','Нысандарды топтастыру'];
+const MARKS = [['Қиын','triangle','#ff5c9d'],['Орташа','square','#ffc93c'],['Оңай','circle','#12c2a9']];
+const answers = SKILLS.map(() => '');
+SKILLS.forEach((name, i) => {
+  const box = document.createElement('div'); box.className = 'skill';
+  box.innerHTML = `<p>${name}</p><div></div>`;
+  MARKS.forEach(([label, t, c]) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `<svg viewBox="-48 -48 96 96"><path d="${SHAPES[t].d}" fill="${c}" stroke="#1d1b4b" stroke-width="6"/></svg>${label}`;
+    b.onclick = () => { answers[i] = label; box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+    box.lastChild.append(b);
+  });
+  $('#skills').append(box);
+});
+
+/* ---- Жіберу ---- */
+$('#send').onclick = async () => {
+  const msg = steps[3].querySelector('.msg'), btn = $('#send');
+  if (answers.includes('')) { msg.textContent = 'Әр дағдыны бағала.'; return; }
+  const data = {action:'save', id, name:$('#name').value.trim(), klass:$('#klass').value.trim(), level:+level.value,
+    skills:answers, liked:$('#liked').value.trim(), hard:$('#hard').value.trim(), shapes};
+  btn.disabled = true; msg.textContent = 'Жіберіліп жатыр…';
+  if (!SCRIPT_URL){
+    try { localStorage.setItem(STORE, JSON.stringify([...stored(), data])); }
+    catch (e) { btn.disabled = false; msg.textContent = 'Бұл браузер жауапты сақтай алмады.'; return; }
+  } else {
+    try {
+      const res = await fetch(SCRIPT_URL, {method:'POST', body:JSON.stringify(data)});
+      if (!(await res.json()).ok) throw new Error();
+    } catch (e) {
+      btn.disabled = false; msg.textContent = 'Жіберілмеді. Интернетті тексеріп, қайта бас.'; return;
+    }
+  }
+  $('#thanks').textContent = `Рақмет, ${data.name}!`;
+  $('#status').textContent = SCRIPT_URL ? 'Рефлексияң мұғалімге жіберілді.' : 'Жауабың осы құрылғыда сақталды.';
+  $('#result').innerHTML = picture(shapes);
+  $('#result svg').style.cssText = 'width:100%;border:3px solid #1d1b4b;border-radius:16px;margin-bottom:12px';
+  go(4); party();
+  $('#again').hidden = !!SCRIPT_URL;
+};
+$('#save').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([picture(shapes)], {type:'image/svg+xml'}));
+  a.download = 'menin-suretim.svg'; a.click();
+};
+function party(){
+  const kinds = ['circle','square','triangle','star','heart'];
+  for (let i = 0; i < 36; i++){
+    const s = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    s.setAttribute('viewBox','-48 -48 96 96'); s.setAttribute('class','fall');
+    s.style.left = Math.random()*95 + '%';
+    s.style.animationDuration = 2 + Math.random()*2 + 's';
+    s.style.animationDelay = Math.random() + 's';
+    s.innerHTML = `<path d="${SHAPES[kinds[i%5]].d}" fill="${COLORS[i%6]}" stroke="#1d1b4b" stroke-width="5"/>`;
+    document.body.append(s); setTimeout(() => s.remove(), 5500);
+  }
+}
+const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+const NAMES = ['Фигуралар','Түс пен контур','Түйіндер','Топтастыру'];
+$('#load').onclick = async () => {
+  const msg = $('#msg');
+  let out = {ok:true, rows:stored()};
+  if (SCRIPT_URL) {
+    msg.textContent = 'Жүктелуде…';
+    try { out = await (await fetch(SCRIPT_URL, {method:'POST', body:JSON.stringify({action:'list', key:$('#key').value})})).json(); }
+    catch (e) { msg.textContent = 'Қосылу мүмкін болмады.'; return; }
+    if (!out.ok) { msg.textContent = 'Құпиясөз қате.'; return; }
+  }
+  const rows = out.rows;
+  msg.textContent = rows.length ? '' : 'Әзірге жауап жоқ.';
+  $('#summary').textContent = rows.length ? `Жауап саны: ${rows.length}. Орташа түсіну: ${Math.round(rows.reduce((a,r)=>a+(+r.level||0),0)/rows.length)}%` : '';
+  $('#list').replaceChildren(...rows.reverse().map(r => {
+    const card = el('article', ''); card.className = 'card';
+    card.innerHTML = picture(r.shapes);
+    const bar = el('div', ''); bar.className = 'bar';
+    const fill = el('i', ''); fill.style.width = num(r.level,0,100,0) + '%'; bar.append(fill);
+    card.append(el('h2', `${r.name} · ${r.klass}`), el('div', `Түсіну: ${r.level}%`), bar,
+      ...NAMES.map((s,i) => el('div', `${s}: ${r.skills[i] || '—'}`)),
+      el('p', `Қызық болғаны: ${r.liked || '—'}`), el('p', `Қиын / сұрақ: ${r.hard || '—'}`));
+    return card;
+  }));
+};
+
+$('#again').onclick = () => location.reload();
+$('#login').hidden = !SCRIPT_URL;
+$('#open').onclick = () => { steps.forEach(s => s.hidden = true); $('#teacher').hidden = false; $('#open').hidden = true; if (!SCRIPT_URL) $('#load').click(); };
+$('#close').onclick = () => { $('#teacher').hidden = true; $('#open').hidden = false; go(current); };
+</script>
+</body>
+</html>
